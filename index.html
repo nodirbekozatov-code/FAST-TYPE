@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FAST-TYPE: typing course</title>
+<meta name="claude:search" content="FAST-TYPE is a touch typing course in English, Uzbek and Russian, styled like EdClub's Typing Jungle. A grid of numbered lesson tiles with icons (keys, reviews, practice, games, hands), locked until you finish the previous one, a placement test, scores and progress, and a typing screen with a finger-guide keyboard for an English QWERTY layout.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#F1F2F4;--panel:#fff;--strip:#F4F6FA;--ink:#1B2437;--num:#51628A;--mute:#6B7794;--line:#DDE1EA;--acc:#2446F0;--onacc:#fff;--bad:#D6343C;--key:#fff;--star:#F5A400;--blob:#9FB1CF;color-scheme:light;
+--f0:#E5484D;--f1:#F08A24;--f2:#C9A400;--f3:#2FA05A;--f4:#1C9AB8;--f5:#3E63DD;--f6:#8E4EC6;--f7:#D6409F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12172A;--panel:#1C2340;--strip:#232B4A;--ink:#E6EAF7;--num:#9FB0DA;--mute:#98A2C2;--line:#2F3961;--acc:#7C93FF;--onacc:#12172A;--bad:#FF7A80;--key:#232C52;--blob:#34426E;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12172A;--panel:#1C2340;--strip:#232B4A;--ink:#E6EAF7;--num:#9FB0DA;--mute:#98A2C2;--line:#2F3961;--acc:#7C93FF;--onacc:#12172A;--bad:#FF7A80;--key:#232C52;--blob:#34426E;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 55% 38% at 78% 105%,color-mix(in srgb,var(--blob) 40%,transparent),transparent 72%),radial-gradient(ellipse 40% 28% at 15% 108%,color-mix(in srgb,var(--blob) 28%,transparent),transparent 72%)}
+header{display:flex;align-items:center;gap:16px;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{all:unset;cursor:pointer;font-weight:800;font-size:21px;letter-spacing:-.01em}.logo span{color:var(--acc)}
+.logo:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sep{width:1px;height:22px;background:var(--line)}
+.hs{font-size:14px;color:var(--mute)}.hs b{color:var(--ink)}
+.sp{flex:1}
+.lang{display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;padding:5px 12px;font:600 13px system-ui,sans-serif}
+.lang button[aria-pressed="true"]{background:var(--acc);color:var(--onacc)}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 50px}
+.screen{display:none}.screen.on{display:block}
+.card{background:var(--panel);border-radius:10px;box-shadow:0 1px 4px rgba(30,40,70,.08)}
+.place{max-width:470px;flex:1 1 380px;margin:20px 0 0;display:flex;gap:24px;align-items:center;padding:22px 28px}
+.place p{margin:0 0 14px;font-size:19px;font-weight:600;line-height:1.35}
+.pill{all:unset;cursor:pointer;display:inline-block;padding:9px 20px;border:1px solid var(--ink);border-radius:22px;font-size:15px}
+.pill:hover{background:var(--strip)}
+.pill.p{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:72px;flex:0 0 100%;width:100%}#course.on{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px}
+.tile{all:unset;cursor:pointer;box-sizing:border-box;position:relative;display:flex;flex-direction:column;background:var(--panel);border-radius:6px;box-shadow:0 1px 3px rgba(30,40,70,.1);overflow:visible;height:165px}
+.tile:hover:not([disabled]){box-shadow:0 3px 10px rgba(30,40,70,.18)}
+.tile[disabled]{cursor:not-allowed}
+.tile.now{outline:2px solid var(--ink);outline-offset:-2px}
+.no{position:absolute;left:11px;top:8px;font-size:24px;font-weight:800;color:var(--num)}
+.lk{position:absolute;right:10px;top:10px;font-size:12px;font-weight:700;color:var(--mute)}.lk b{color:var(--star)}
+.ic{flex:1;display:grid;place-items:end center;padding-bottom:10px}
+.lb{background:var(--strip);padding:9px 10px;font-size:14px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0 0 6px 6px}
+.tile[disabled] .ic{opacity:.55}
+.tip{position:absolute;left:0;bottom:calc(100% + 12px);background:#141B2D;color:#fff;padding:9px 20px;border-radius:12px;font-size:19px;white-space:nowrap;z-index:2}
+.tip:after{content:"";position:absolute;left:78px;top:100%;border:8px solid transparent;border-top-color:#141B2D}
+.box{background:var(--panel);border-radius:10px;box-shadow:0 1px 4px rgba(30,40,70,.08);padding:22px;max-width:980px;margin:0 auto}
+.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.top h2{margin:0;font-size:21px}.top p{margin:0;color:var(--mute);font-size:14px}
+.stats{display:flex;gap:20px}
+.stat b{display:block;font:600 24px ui-monospace,Menlo,Consolas,monospace;line-height:1.2}.stat span{font-size:13px;color:var(--mute)}
+#text{font:400 26px/1.7 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;padding:18px;border-radius:10px;background:var(--bg);min-height:130px;color:var(--mute);cursor:text;word-break:break-word}
+#text:focus-visible{outline:2px solid var(--acc)}
+#text .ok{color:var(--ink)}#text .err{color:var(--ink);text-decoration:underline wavy var(--bad)}
+#text .cur{background:var(--acc);color:var(--onacc);border-radius:3px}
+#text.shake{animation:sh .15s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){#text.shake{animation:none}}
+.bar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .1s}
+.hint{margin:12px 0;min-height:24px;color:var(--mute)}.hint b{color:var(--ink)}
+.kb{margin-top:14px;overflow-x:auto;padding-bottom:4px}
+.row{display:flex;gap:5px;margin-bottom:5px;justify-content:center;min-width:560px}
+.row:nth-child(2){padding-left:18px}.row:nth-child(3){padding-left:36px}.row:nth-child(4){padding-left:54px}
+.key{width:46px;height:46px;border-radius:7px;display:grid;place-items:center;font:600 15px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-bottom-width:3px;background:color-mix(in srgb,var(--fc,var(--key)) 18%,var(--key));color:var(--ink);transition:transform .08s}
+.key.space{width:300px;--fc:var(--mute)}
+.key.next{background:var(--fc,var(--acc));color:#fff;border-color:var(--fc,var(--acc));transform:translateY(-2px)}
+.key.hit{transform:translateY(2px);border-bottom-width:1px}.key.bad{outline:2px solid var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.result{display:none;margin-top:16px;padding:20px;border-radius:10px;background:var(--bg);text-align:center}
+.result.show{display:block}.result h3{margin:0;font-size:22px}
+.big{font-size:40px;letter-spacing:6px;color:var(--line);margin:6px 0}.big b{color:var(--star);font-weight:400}
+.btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+.tips{display:none;margin:10px 0}.tips li{margin:10px 0;font-size:18px}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+@media (max-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:640px){.grid{grid-template-columns:repeat(3,1fr)}#text{font-size:21px}.place{flex-direction:column;text-align:center}}
+@media (max-width:420px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <button class="logo" id="home">FAST<span>-TYPE</span></button>
+  <span class="sep"></span>
+  <span class="hs">🏆 <b id="sc">0</b> <span data-i="sc"></span></span>
+  <span class="hs">↗ <b id="pg">0%</b> <span data-i="pg"></span></span>
+  <span class="sp"></span><button class="pill" id="th" aria-label="Theme" style="padding:5px 12px"></button>
+  <div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="uz">UZ</button><button data-l="ru">RU</button></div>
+</header>
+<div class="wrap">
+<div class="screen on" id="course">
+  <div class="card place">
+    <svg width="110" height="90" viewBox="0 0 110 90" fill="none" stroke="#8B96B0" stroke-width="1.6" aria-hidden="true"><path d="M10 50l40-14 50 14-40 16zM30 44l40 14M45 40l40 14M25 56l40 14"/><circle cx="48" cy="22" r="11" fill="#F5B52B" stroke="none"/><circle cx="48" cy="22" r="4" fill="#fff" stroke="none"/><path d="M48 33v8"/></svg>
+    <div><p data-i="pl"></p><button class="pill" id="plb" data-i="plb"></button></div>
+  </div>
+  <div class="card place"><svg width="110" height="90" viewBox="0 0 110 90" fill="none" stroke="#2446F0" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M55 45c-8-14-18-20-28-20a20 20 0 000 40c10 0 20-6 28-20s18-20 28-20a20 20 0 010 40c-10 0-20-6-28-20z"/></svg><div><p data-i="infp"></p><button class="pill p" id="infb" data-i="infb"></button></div></div>
+  <div class="grid" id="map"></div>
+</div>
+
+<div class="screen" id="lesson">
+  <div class="box">
+    <div class="top">
+      <button class="pill" id="back" data-i="back"></button>
+      <div><h2 id="lname"></h2><p id="lgoal"></p></div>
+      <div class="stats" id="st">
+        <div class="stat"><b id="wpm">0</b><span data-i="wpm"></span></div>
+        <div class="stat"><b id="acc">100%</b><span data-i="acc"></span></div><div class="stat" id="isw" style="display:none"><b id="isc2">0</b><span data-i="isc"></span></div>
+      </div>
+    </div>
+    <ul class="tips" id="tips"></ul><button class="pill p" id="done" data-i="cont" style="display:none"></button>
+    <div id="tw">
+      <div id="text" tabindex="0" aria-label="Text to type"></div>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="hint" id="hint"></div><button class="pill p" id="fin" data-i="fin" style="display:none"></button>
+    </div>
+    <div class="result" id="result" role="status">
+      <h3 id="rt"></h3><div class="big" id="rs"></div><div id="rb"></div>
+      <div class="btns"><button class="pill" id="again" data-i="again"></button><button class="pill p" id="next"></button></div>
+    </div>
+    <div id="kw"><div class="kb" id="kb" aria-hidden="true"></div><div class="legend" id="legend"></div></div>
+    <p class="note" data-i="note"></p>
+  </div>
+</div>
+</div>
+<script>
+var FKEY=[0,1,2,3,3,4,4,5,6,7];
+var WORDS='the and for are but not you all can had her was one our out day get has him his how man new now old see two way who boy did its let put say she too use'.split(' ');
+var SENT=['The quick brown fox jumps over the lazy dog.','Good typing comes from steady practice, not speed.','Keep your wrists relaxed and your eyes on the screen.','Slow is smooth, and smooth becomes fast.','We went to the market, then walked home by the river.','Accuracy first: speed will follow in time.','A small habit each day builds a big skill.'];
+var PLS=SENT[0];
+var LS=[],lr='';
+function A(t,o){o=o||{};o.t=t;o.goal=o.goal||Math.min(8+Math.floor(LS.length*.45),48);LS.push(o)}
+function pr(nw){lr+=nw;A('keys',{nw:nw,pool:lr});A('rev',{nw:nw,pool:lr})}
+A('intro');lr='fj';A('keys',{nw:'fj',pool:lr});A('space',{pool:lr});A('rev',{nw:'fj',pool:lr});
+lr+='dk';A('keys',{nw:'dk',pool:lr});A('rev',{nw:'dk',pool:lr});A('pra',{nw:'dk',pool:lr});A('play',{pool:lr,lb:'fjkd'});
+lr+='sl';A('keys',{nw:'sl',pool:lr});A('rev',{nw:'sl',pool:lr});A('pra',{nw:'sl',pool:lr});
+lr+='a;';A('keys',{nw:'a;',pool:lr});A('rev',{nw:'a;',pool:lr});A('f8',{pool:lr});A('pf8',{pool:lr});
+A('home');A('hl',{pool:'asdf'});A('hr',{pool:'jkl;'});
+pr('gh');['ru','ei','ty','wo','qp'].forEach(pr);A('top',{pool:lr});['vm','c,','x.','z/','bn'].forEach(pr);A('bot',{pool:lr});A('num',{pool:'1234567890'});A('w1');A('sen');
+var W4='that with have this will your from they know want been good much some time very when come here just like long make many over such take than them well were'.split(' ');
+var W5='about after again could every first found great house large learn never other place plant point right small sound still study their there these thing think three water where which world would write'.split(' ');
+var SENT2=['Typing without looking at the keys is a skill that anyone can learn.','Every morning she walks to the library and reads for an hour.','The old bridge over the river was built more than a hundred years ago.','Please remember to save your work before you close the program.','A steady rhythm matters more than a fast burst of speed.','Our team practices every Monday and Wednesday after school.','He found a small yellow notebook under the wooden table.','Learning a new skill takes patience, time, and regular practice.','The market opens early, and the best fruit sells out by noon.','When you make a mistake, stay calm and keep going.'];
+var PAR=['Touch typing means using all ten fingers without looking at the keyboard. With regular practice, your fingers learn where every key is, and your speed grows naturally.','A good typist keeps a steady rhythm. Do not rush, and do not stop to fix every small mistake. Accuracy comes first, and speed will follow when your hands are ready.','Many people type better in the morning, when they are fresh. Short sessions every day work better than one long session once a week, so try to practice daily.','Sit up straight, relax your shoulders, and keep your wrists level. Good posture protects your hands and helps you type for longer without getting tired.'];
+var NUMS=['Call 555 0142 before 9 and ask for room 305.','The bus leaves at 7 30 and the trip costs 12 dollars.','In 2024 we sold 1860 tickets in 14 days.','Page 47 has 3 charts and 28 numbers.','She ran 10 laps in 18 minutes and 45 seconds.','Table 6 seats 8 people, and table 9 seats 12.'];
+var PUN=[['First, wash your hands. Next, dry them well.','We bought apples, pears, and plums.','It was late, so we went home.','Yes, I can help. Please wait here.'],['What time is it? It is half past ten.','Remember this: practice makes progress.','Do you like tea? I do.','Where is the key? Look here: it is on the desk.'],['Great job! You did it!','I like tea; she likes coffee.','Watch out! The step is high.','We tried; we failed; we tried again!']];
+var NAMES='Anna Bobur Carlos Diana Elena Farid George Hannah Ivan Jasmine Karim Laura Marco Nina Oscar Paula Rustam Sarah Timur Uma Victor Wendy Zara'.split(' ');
+function shuf(a,n){return a.slice().sort(function(){return Math.random()-.5}).slice(0,n)}
+var fl=function(i){return{lb:i+1,li:i}},fs=function(i){return{lb:i+1,goal:25+i*5}},fa=function(i){return{lb:i+1,goal:12+i*3}};
+function R(t,a,b,f){for(var i=a;i<b;i++)A(t,f(i))}
+['A–M','N–Z','A–Z'].forEach(function(k){A('cap',{lb:k})});
+[1,2,3].forEach(function(k){A('pun',{lb:k})});
+['th he','in er','an re','on at','en nd','ti es'].forEach(function(k){A('bg',{lb:k})});
+R('wd',0,4,fl);R('sn',0,3,fl);A('nm',{lb:1,pool:'12345'});A('nm',{lb:2,pool:'67890'});A('nm',{lb:3,pool:'1234567890'});A('nm',{lb:4});
+R('wd',4,8,fl);R('sn',3,5,fl);R('sp',0,2,fs);R('ac',0,1,fa);R('pg',0,2,fl);R('mix',0,3,fl);
+R('wd',8,11,fl);R('sn',5,8,fl);R('ac',1,3,fa);R('pg',2,4,fl);R('sp',2,6,fs);R('mix',3,7,fl);
+function gen2(o){var t=o.t,a=[],i,g;
+ if(t==='cap'){var nm=NAMES.filter(function(n){return o.lb==='A–Z'||(o.lb==='A–M'?n[0]<='M':n[0]>='N')});for(i=0;i<8;i++)a.push(pick(nm));return a.join(' ')}
+ if(t==='pun')return shuf(PUN[o.lb-1],3).join(' ');
+ if(t==='bg'){g=o.lb.split(' ');for(i=0;i<10;i++)a.push(pick(g)+pick(g)+(Math.random()<.4?pick(g):''));return a.join(' ')}
+ if(t==='wd'){g=[WORDS,WORDS,W4,W4,W4,W5,W5,W5,WORDS2,WORDS2,W5.concat(WORDS2)][o.li];for(i=0;i<(o.li<5?10:8);i++)a.push(pick(g));return a.join(' ')}
+ if(t==='sn')return shuf(o.li<3?SENT:SENT2,o.li>5?3:2).join(' ');
+ if(t==='pg')return PAR[o.li];
+ if(t==='nm'){if(!o.pool)return shuf(NUMS,2).join(' ');for(i=0;i<14;i++){var w=2+Math.floor(Math.random()*3),s='';while(w--)s+=pick(o.pool);a.push(s)}return a.join(' ')}
+ if(t==='sp')return shuf(SENT.concat(SENT2),3).join(' ');
+ if(t==='ac'){g=W4.concat(W5);for(i=0;i<10;i++)a.push(pick(g));return a.join(' ')}
+ if(t==='mix'){var mp='abcdefghijklmnopqrstuvwxyz1234567890,.;/';for(i=0;i<16;i++){var w=2+Math.floor(Math.random()*4),s='';while(w--){var c=pick(mp);s+=(Math.random()<.2&&/[a-z]/.test(c))?c.toUpperCase():c}a.push(s)}return a.join(' ')}
+ return ''}
+function infLv(){return Math.min(3,Math.floor((S.tot||0)/150))}
+function infGen(){var lv=infLv(),src=lv===0?WORDS.concat(W4):lv===1?W4.concat(W5):lv===2?W5.concat(WORDS2):WORDS2.concat(W5),a=[];
+ for(var i=0;i<13;i++){var w=pick(src);if(lv>=1&&Math.random()<.2)w=w[0].toUpperCase()+w.slice(1);if(lv>=3&&Math.random()<.1)w=String(10+Math.floor(Math.random()*900));else if(lv>=3&&Math.random()<.2)w+=pick([',','.',';']);a.push(w)}
+ return a.join(' ')+' '}
+var D={
+en:{inf:'Infinite mode',infp:'Type without end. The text keeps coming and gets harder as you go.',infb:'Start infinite mode',fin:'Finish',ir:'Session over',ib:'{w} words per minute, {a}% accuracy, {c} characters.',isc:'Score',best:'Best score: {b}',lvl:'Level {n}',sc:'Score',pg:'Progress',pl:'Take the placement test to find out where to start.',plb:'Start placement test',pt:'Placement test',back:'Course',wpm:'words per minute',acc:'accuracy',again:'Try again',next:'Next lesson',cont:'Continue',goc:'Go to course',gs:'Get started',co:'Continue',
+note:'Needs a physical English (QWERTY) keyboard. Esc restarts the lesson. Keep your eyes on the screen.',ls:'Lesson',goal:'Goal: {g} words per minute, 90% accuracy',gp:'Type the sentence below as fast as you can, with few mistakes.',
+tt:{intro:'Introduction to Typing',space:'Space Bar',keys:'Keys {k}',rev:'Review: {k}',pra:'Practice: {k}',play:'Play: {k}',f8:'First 8 Keys',pf8:'Play: First 8 Keys',home:'Home, Sweet Home!',hl:'Home Row: L Hand',hr:'Home Row: R Hand',top:'Practice: top row',bot:'Practice: bottom row',num:'Numbers',w1:'Short words',sen:'Sentences',cap:'Capitals {k}',pun:'Punctuation {k}',bg:'Pairs: {k}',wd:'Words {k}',sn:'Sentences {k}',pg:'Paragraph {k}',nm:'Numbers {k}',sp:'Speed test {k}',ac:'Accuracy {k}',mix:'Mixed practice {k}'},
+ti:['Sit up straight with your feet flat on the floor.','Keep your wrists relaxed and your fingers curved over the keys.','Look at the screen, not at your hands.'],
+th:['Put your left fingers on a s d f and your right fingers on j k l ;.','Feel the small bumps on the F and J keys. They help you find the home row.','Use your thumbs for the space bar and always return to the home row.'],
+space:'space',thumb:'thumb',nx:'Next: ',w:'with your ',sh:' Hold <b>Shift</b> with the opposite pinky.',
+fing:['left pinky','left ring finger','left middle finger','left index finger','right index finger','right middle finger','right ring finger','right pinky'],
+r0:'Not yet',r1:'Lesson complete',r5:'Excellent!',ok:'{w} words per minute at {a}% accuracy.',nopass:'You need at least 80% accuracy to earn a star. Slow down and try again.',plr:'Placement result',pl1:'You typed {w} words per minute. Lessons 1 to {n} are unlocked.',pl0:'Start from lesson 1 and work your way up. You can retake the test any time.',pl2:'Accuracy was below 90%. Try again, slowly.',lock:'Finish the previous lesson first'},
+uz:{inf:'Cheksiz rejim',infp:'Tugamaydigan matn yozing. Matn davomida tobora qiyinlashadi.',infb:'Cheksiz rejimni boshlash',fin:'Tugatish',ir:'Seans tugadi',ib:'Daqiqasiga {w} so‘z, aniqlik {a}%, {c} belgi.',isc:'Ball',best:'Eng yaxshi ball: {b}',lvl:'{n}-daraja',sc:'Ball',pg:'Jarayon',pl:'Qaysi darsdan boshlashni bilish uchun joylashtirish testini topshiring.',plb:'Testni boshlash',pt:'Joylashtirish testi',back:'Kurs',wpm:'daqiqadagi so‘z',acc:'aniqlik',again:'Qayta urinish',next:'Keyingi dars',cont:'Davom etish',goc:'Kursga qaytish',gs:'Boshlash',co:'Davom etish',
+note:'Haqiqiy inglizcha (QWERTY) klaviatura kerak. Esc — darsni qayta boshlaydi. Ko‘zingiz ekranda bo‘lsin.',ls:'Dars',goal:'Maqsad: daqiqasiga {g} so‘z, 90% aniqlik',gp:'Quyidagi gapni iloji boricha tez va kam xato bilan yozing.',
+tt:{intro:'Yozish bilan tanishuv',space:'Probel',keys:'Tugmalar {k}',rev:'Takrorlash: {k}',pra:'Mashq: {k}',play:'O‘yin: {k}',f8:'Dastlabki 8 tugma',pf8:'O‘yin: dastlabki 8 tugma',home:'Uy, aziz uy!',hl:'Asosiy qator: chap qo‘l',hr:'Asosiy qator: o‘ng qo‘l',top:'Mashq: yuqori qator',bot:'Mashq: pastki qator',num:'Raqamlar',w1:'Qisqa so‘zlar',sen:'Gaplar',cap:'Bosh harflar {k}',pun:'Tinish belgilari {k}',bg:'Juftliklar: {k}',wd:'So‘zlar {k}',sn:'Gaplar {k}',pg:'Matn {k}',nm:'Raqamlar {k}',sp:'Tezlik testi {k}',ac:'Aniqlik {k}',mix:'Aralash mashq {k}'},
+ti:['To‘g‘ri o‘tiring, oyoqlaringiz polga tekis tursin.','Bilaklaringiz bo‘sh, barmoqlaringiz tugmalar ustida biroz egilgan bo‘lsin.','Qo‘llaringizga emas, ekranga qarang.'],
+th:['Chap qo‘l barmoqlarini a s d f ga, o‘ng qo‘l barmoqlarini j k l ; ga qo‘ying.','F va J tugmalaridagi kichik bo‘rtiqni his qiling. U asosiy qatorni topishga yordam beradi.','Probel uchun bosh barmoqlardan foydalaning va doim asosiy qatorga qayting.'],
+space:'probel',thumb:'bosh barmoq',nx:'Keyingisi: ',w:'— ',sh:' Shift tugmasini qarama-qarshi qo‘ldagi jimjiloq bilan bosib turing.',
+fing:['chap jimjiloq','chap nomsiz barmoq','chap o‘rta barmoq','chap ko‘rsatkich barmoq','o‘ng ko‘rsatkich barmoq','o‘ng o‘rta barmoq','o‘ng nomsiz barmoq','o‘ng jimjiloq'],
+r0:'Hali emas',r1:'Dars tugadi',r5:'Ajoyib!',ok:'Daqiqasiga {w} so‘z, aniqlik {a}%.',nopass:'Yulduz olish uchun kamida 80% aniqlik kerak. Shoshilmang, qayta urinib ko‘ring.',plr:'Test natijasi',pl1:'Siz daqiqasiga {w} so‘z yozdingiz. 1 dan {n} gacha darslar ochildi.',pl0:'1-darsdan boshlang. Testni istalgan vaqtda qayta topshirishingiz mumkin.',pl2:'Aniqlik 90% dan past. Sekinroq urinib ko‘ring.',lock:'Avval oldingi darsni tugating'},
+ru:{inf:'Бесконечный режим',infp:'Печатайте без остановки. Текст не заканчивается и усложняется.',infb:'Начать бесконечный режим',fin:'Завершить',ir:'Сессия окончена',ib:'{w} слов в минуту, точность {a}%, {c} символов.',isc:'Очки',best:'Лучший результат: {b}',lvl:'Уровень {n}',sc:'Очки',pg:'Прогресс',pl:'Пройдите тест, чтобы узнать, с чего начать.',plb:'Начать тест',pt:'Тест на уровень',back:'Курс',wpm:'слов в минуту',acc:'точность',again:'Ещё раз',next:'Следующий урок',cont:'Продолжить',goc:'К курсу',gs:'Начать',co:'Продолжить',
+note:'Нужна настоящая английская клавиатура (QWERTY). Esc — начать урок заново. Смотрите на экран, а не на клавиши.',ls:'Урок',goal:'Цель: {g} слов в минуту, точность 90%',gp:'Наберите предложение ниже как можно быстрее и с минимумом ошибок.',
+tt:{intro:'Введение в печать',space:'Пробел',keys:'Клавиши {k}',rev:'Повторение: {k}',pra:'Практика: {k}',play:'Игра: {k}',f8:'Первые 8 клавиш',pf8:'Игра: первые 8 клавиш',home:'Дом, милый дом!',hl:'Домашний ряд: левая рука',hr:'Домашний ряд: правая рука',top:'Практика: верхний ряд',bot:'Практика: нижний ряд',num:'Цифры',w1:'Короткие слова',sen:'Предложения',cap:'Заглавные {k}',pun:'Знаки препинания {k}',bg:'Пары: {k}',wd:'Слова {k}',sn:'Предложения {k}',pg:'Абзац {k}',nm:'Цифры {k}',sp:'Тест скорости {k}',ac:'Точность {k}',mix:'Смешанная практика {k}'},
+ti:['Сидите прямо, ноги плотно стоят на полу.','Расслабьте запястья, пальцы слегка согнуты над клавишами.','Смотрите на экран, а не на руки.'],
+th:['Поставьте пальцы левой руки на a s d f, правой — на j k l ;.','Нащупайте бугорки на клавишах F и J. Они помогают найти домашний ряд.','Пробел нажимайте большими пальцами и всегда возвращайтесь на домашний ряд.'],
+space:'пробел',thumb:'большой палец',nx:'Далее: ',w:'— ',sh:' Удерживайте <b>Shift</b> мизинцем другой руки.',
+fing:['левый мизинец','левый безымянный','левый средний','левый указательный','правый указательный','правый средний','правый безымянный','правый мизинец'],
+r0:'Пока нет',r1:'Урок пройден',r5:'Отлично!',ok:'{w} слов в минуту, точность {a}%.',nopass:'Для звезды нужна точность не меньше 80%. Не спешите и попробуйте ещё раз.',plr:'Результат теста',pl1:'Вы печатаете {w} слов в минуту. Открыты уроки с 1 по {n}.',pl0:'Начните с первого урока. Тест можно пройти заново в любой момент.',pl2:'Точность ниже 90%. Попробуйте ещё раз, не спеша.',lock:'Сначала пройдите предыдущий урок'}
+};
+var lang='en';try{var sv=localStorage.getItem('ft3-lang');if(sv&&D[sv])lang=sv;else{var nl=(navigator.language||'').slice(0,2);if(D[nl])lang=nl}}catch(e){}
+var P={};try{P=JSON.parse(localStorage.getItem('ft3-p')||'{}')||{}}catch(e){}
+var KEYMAP={},SHIFTED={'?':'/',':':';','<':',','>':'.','!':'1'};
+var S={i:0,pl:false,t:'',p:0,err:0,hits:0,t0:0,tm:null,done:false,res:null,tried:{}};
+function $(id){return document.getElementById(id)}
+function pick(s){return s[Math.floor(Math.random()*s.length)]}
+function cur(){return S.pl?{t:'place',goal:20}:S.inf?{t:'inf',goal:0}:LS[S.i]}
+function title(o){var d=D[lang];if(o.t==='place')return d.pt;if(o.t==='inf')return d.inf;var k=o.lb||(o.nw?o.nw.split('').join(' & '):'');return d.tt[o.t].replace('{k}',k)}
+function isTips(o){return o.t==='intro'||o.t==='home'}
+function gen(o){
+  var t=o.t;if(t==='place')return PLS;if(t==='inf')return infGen();var g2=gen2(o);if(g2)return g2;
+  if(t==='w1'){var a=[];for(var i=0;i<10;i++)a.push(pick(WORDS));return a.join(' ')}
+  if(t==='sen'){var a=pick(SENT),b=pick(SENT);while(b===a)b=pick(SENT);return a+' '+b}
+  var nw=(t==='keys'||t==='rev')?o.nw:'',long={pra:1,f8:1,hl:1,hr:1,top:1,bot:1}[t]?70:52,fix=(t==='play'||t==='pf8')?4:0,out=[],n=0;
+  while(n<long){var w=fix||2+Math.floor(Math.random()*3),s='';for(var i=0;i<w;i++)s+=(nw&&Math.random()<.5)?pick(nw):pick(o.pool);out.push(s);n+=w+1}
+  return out.join(' ');
+}
+function stars(w,a,g){if(a<80)return 0;if(a<90)return 1;if(w<g)return 2;if(w>=g*1.4&&a>=98)return 5;if(w>=g*1.2&&a>=95)return 4;return 3}
+function st(n){var h='';for(var i=0;i<5;i++)h+=i<n?'<b>★</b>':'★';return h}
+var G='fill="none" stroke="#7D8AA6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+var BOX='<path d="M12 28l23-6 23 6v14l-23 6-23-6z M12 28l23 6 23-6 M35 34v14"/>';
+function ic(o){
+  var t=o.t,b='<svg width="70" height="52" viewBox="0 0 70 52" '+G+' aria-hidden="true">';
+  var lab=t==='keys'?o.nw:t==='bg'?o.lb:{cap:'Aa',pun:',.',wd:'abc',nm:'123'}[t];
+  if(lab)b+='<text x="35" y="19" text-anchor="middle" font-size="17" font-weight="700" fill="#4E5C7E" stroke="none">'+lab+'</text>'+BOX;
+  else if(t==='space')b+='<path d="M27 10v6h16v-6" stroke-width="2.4"/>'+BOX;
+  else if(t==='rev'||t==='ac')b+='<circle cx="31" cy="22" r="14"/><path d="M41 33l15 13" stroke-width="4"/>';
+  else if(t==='play'||t==='pf8'||t==='mix')b+='<ellipse cx="35" cy="19" rx="13" ry="16"/><path d="M26 33l5 7h8l5-7M31 40v5h8v-5"/>';
+  else if(t==='intro'||t==='sn'||t==='pg')b+='<rect x="18" y="6" width="30" height="36" rx="4"/><text x="33" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#4E5C7E" stroke="none">T</text><circle cx="52" cy="42" r="7" fill="#fff"/><path d="M50 38l6 4-6 4z" fill="#7D8AA6"/>';
+  else if(t==='home')b+='<path d="M10 26L33 6l23 20M16 22v22h34V22"/><circle cx="33" cy="22" r="2"/><circle cx="54" cy="42" r="7" fill="#fff"/><path d="M52 38l6 4-6 4z" fill="#7D8AA6"/>';
+  else if(t==='hl'||t==='hr')b+='<g'+(t==='hr'?' transform="translate(70 0) scale(-1 1)"':'')+'><path d="M22 28V14a3 3 0 016 0v10m0-14a3 3 0 016 0v14m0-12a3 3 0 016 0v12m0-8a3 3 0 016 0v20c0 9-6 15-14 15s-12-6-16-14l-4-8a3 3 0 015-3l5 6"/></g>';
+  else b+='<circle cx="35" cy="29" r="18"/><path d="M35 29v-10M30 6h10M35 6v5"/>';
+  return b+'</svg>';
+}
+var LOCK='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="6" width="10" height="7" rx="1.5" fill="#8B96B0"/><path d="M4.5 6V4.5a2.5 2.5 0 015 0V6" fill="none" stroke="#8B96B0" stroke-width="1.6"/></svg>';
+var kb=$('kb'),keyEls={};
+['1234567890','qwertyuiop','asdfghjkl;','zxcvbnm,./'].forEach(function(r){var d=document.createElement('div');d.className='row';r.split('').forEach(function(c,i){var e=document.createElement('div');e.className='key';e.textContent=c;e.style.setProperty('--fc','var(--f'+FKEY[i]+')');d.appendChild(e);keyEls[c]=e;KEYMAP[c]=FKEY[i]});kb.appendChild(d)});
+var sp=document.createElement('div');sp.className='row';var se=document.createElement('div');se.className='key space';sp.appendChild(se);kb.appendChild(sp);keyEls[' ']=se;
+function base(c){return SHIFTED[c]||c.toLowerCase()}
+function save(){try{localStorage.setItem('ft3-p',JSON.stringify(P))}catch(e){}}
+function open_(i){return i===0||(P[i-1]&&P[i-1].s>=1)}
+function drawMap(){
+  var d=D[lang],h='',tot=0,done=0,nowSet=false;
+  LS.forEach(function(o,i){var p=P[i],s_=p?p.s:0,op=open_(i);if(s_>=1)done++;tot+=p&&!p.v?s_:0;
+    var now=op&&s_<1&&!nowSet;if(now)nowSet=true;
+    var m=s_<1?(op?'':LOCK):(p.v?'✓':'<b>★</b>'+s_);
+    h+='<button class="tile'+(now?' now':'')+'" data-i="'+i+'"'+(op?'':' disabled title="'+d.lock+'"')+'>'+(now?'<span class="tip">'+(done?d.co:d.gs)+'</span>':'')+'<span class="no">'+(i<9?'0':'')+(i+1)+'</span><span class="lk">'+m+'</span><span class="ic">'+ic(o)+'</span><span class="lb">'+title(o)+'</span></button>'});
+  $('map').innerHTML=h;
+  $('map').querySelectorAll('.tile').forEach(function(b){b.onclick=function(){S.pl=false;S.inf=false;start(+b.dataset.i)}});
+  $('sc').textContent=tot*10;$('pg').textContent=Math.round(done/LS.length*100)+'%';
+}
+function stats(){var min=S.t0?(Date.now()-S.t0)/60000:0,w=min>0?Math.round(((S.tot||0)+S.p)/5/min):0,a=S.hits?Math.round((S.hits-S.err)/S.hits*100):100;$('wpm').textContent=w;$('acc').textContent=a+'%';if(S.inf)$('isc2').textContent=Math.max(0,(S.tot||0)+S.p-S.err*2);return{w:w,a:a}}
+function render(){
+  if(isTips(cur()))return;
+  var h='';for(var i=0;i<S.t.length;i++){h+='<span class="'+(i<S.p?(S.tried[i]?'err':'ok'):(i===S.p?'cur':''))+'">'+S.t[i]+'</span>'}
+  $('text').innerHTML=h;for(var k in keyEls)keyEls[k].classList.remove('next');
+  var d=D[lang];keyEls[' '].textContent=d.space;
+  if(S.p<S.t.length){var c=S.t[S.p],b=base(c);if(keyEls[b])keyEls[b].classList.add('next');
+    var f=b===' '?d.thumb:d.fing[KEYMAP[b]],up=c!==c.toLowerCase()||'!?:<>'.indexOf(c)>-1;
+    $('hint').innerHTML=d.nx+'<b>'+(c===' '?d.space:c)+'</b> '+d.w+f+'.'+(up?d.sh:'')}
+  $('prog').style.width=(S.p/S.t.length*100)+'%';
+}
+function texts(){
+  var d=D[lang],o=cur();document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i]').forEach(function(e){var v=d[e.dataset.i];if(v)e.textContent=v});
+  document.querySelectorAll('[data-l]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)});
+  $('lname').textContent=S.pl?d.pt:S.inf?d.inf:d.ls+' '+(S.i+1)+': '+title(o);
+  $('lgoal').textContent=S.pl?d.gp:S.inf?d.lvl.replace('{n}',infLv()+1):isTips(o)?'':d.goal.replace('{g}',o.goal);
+  $('legend').innerHTML=d.fing.map(function(n,i){return '<span><i style="background:var(--f'+i+')"></i>'+n+'</span>'}).join('');
+  var tp=isTips(o);if(tp)$('tips').innerHTML=(o.t==='intro'?d.ti:d.th).map(function(x){return '<li>'+x+'</li>'}).join('');
+  drawMap();if(S.done)showRes();stats();render();
+}
+function show(id){$('course').classList.toggle('on',id==='course');$('lesson').classList.toggle('on',id==='lesson')}
+function start(i){
+  if(i!==undefined&&!S.pl&&!S.inf)S.i=i;var o=cur(),tp=isTips(o);S.tot=0;
+  S.t=tp?'':gen(o);S.p=0;S.err=0;S.hits=0;S.t0=0;S.done=false;S.tried={};clearInterval(S.tm);
+  $('result').classList.remove('show');
+  $('tips').style.display=tp?'block':'none';$('done').style.display=tp?'inline-block':'none';
+  $('tw').style.display=tp?'none':'block';$('kw').style.display=tp?'none':'block';$('st').style.display=tp?'none':'flex';$('isw').style.display=S.inf?'block':'none';$('fin').style.display=S.inf?'inline-block':'none';
+  show('lesson');texts();if(!tp)$('text').focus({preventScroll:true});
+}
+function showRes(){
+  var d=D[lang],r=S.res;
+  $('next').textContent=(r.pl||r.inf)?d.goc:d.next;
+  if(r.inf){$('rt').textContent=d.ir;$('rs').innerHTML='';$('rb').textContent=d.ib.replace('{w}',r.w).replace('{a}',r.a).replace('{c}',r.c)+' '+d.isc+': '+r.sc+'. '+d.best.replace('{b}',r.b);$('next').style.display='';}else if(r.pl){$('rt').textContent=d.plr;$('rs').innerHTML='';$('rb').textContent=r.a<90?d.pl2:r.n>0?d.pl1.replace('{w}',r.w).replace('{n}',r.n):d.pl0;$('next').style.display='';}
+  else{$('rs').innerHTML=st(r.s);$('rt').textContent=r.s===0?d.r0:(r.s===5?d.r5:d.r1);
+    $('rb').textContent=r.s===0?d.nopass:d.ok.replace('{w}',r.w).replace('{a}',r.a);
+    $('next').style.display=(r.s>=1&&S.i<LS.length-1)?'':'none'}
+  $('result').classList.add('show');
+}
+function finish(){
+  S.done=true;clearInterval(S.tm);var s=stats();
+  if(S.pl){var n=s.a<90||s.w<15?0:s.w<25?17:s.w<35?45:s.w<45?70:90;
+    for(var i=0;i<n;i++)if(!P[i])P[i]={s:1,w:0,a:100,v:1};save();S.res={pl:1,n:n,w:s.w,a:s.a};showRes();drawMap();return}
+  s.s=stars(s.w,s.a,LS[S.i].goal);S.res=s;
+  var o=P[S.i];if(s.s>0&&(!o||o.v||s.s>o.s||(s.s===o.s&&s.w>o.w))){P[S.i]={s:s.s,w:s.w,a:s.a};save()}
+  showRes();drawMap();
+}
+document.addEventListener('keydown',function(e){
+  if(!$('lesson').classList.contains('on')||isTips(cur()))return;
+  if(e.key==='Escape'){if(S.inf&&S.t0&&!S.done)finishInf();else start();return}
+  if(S.done||e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1)return;
+  if(e.target.tagName==='BUTTON')return;
+  e.preventDefault();
+  if(!S.t0){S.t0=Date.now();S.tm=setInterval(stats,500)}
+  var ke=keyEls[base(e.key)];S.hits++;
+  if(e.key===S.t[S.p]){
+    if(ke){ke.classList.add('hit');setTimeout(function(){ke.classList.remove('hit')},90)}
+    S.p++;if(S.inf&&S.p>=S.t.length){S.tot+=S.t.length;S.t=infGen();S.p=0;S.tried={};$('lgoal').textContent=D[lang].lvl.replace('{n}',infLv()+1)}stats();render();if(!S.inf&&S.p>=S.t.length)finish();
+  }else{
+    S.err++;S.tried[S.p]=true;
+    if(ke){ke.classList.add('bad');setTimeout(function(){ke.classList.remove('bad')},200)}
+    var T=$('text');T.classList.remove('shake');void T.offsetWidth;T.classList.add('shake');stats();
+  }
+});
+document.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){lang=b.dataset.l;try{localStorage.setItem('ft3-lang',lang)}catch(e){}texts()}});
+function back(){clearInterval(S.tm);S.pl=false;S.inf=false;show('course');drawMap()}
+$('back').onclick=back;$('home').onclick=back;
+$('plb').onclick=function(){S.pl=true;S.inf=false;start()};
+$('again').onclick=function(){start()};
+$('next').onclick=function(){if(S.res&&(S.res.pl||S.res.inf))back();else{S.pl=false;S.inf=false;start(S.i+1)}};
+$('done').onclick=function(){if(!P[S.i]){P[S.i]={s:1,w:0,a:100,v:1};save()}back()};
+$('text').addEventListener('click',function(){$('text').focus()});
+function finishInf(){clearInterval(S.tm);S.done=true;var s=stats(),c=S.tot+S.p,sc=Math.max(0,c-S.err*2),b=0;try{b=+localStorage.getItem('ft3-inf')||0}catch(e){}if(sc>b){b=sc;try{localStorage.setItem('ft3-inf',b)}catch(e){}}S.res={inf:1,w:s.w,a:s.a,c:c,sc:sc,b:b};showRes()}
+$('fin').onclick=finishInf;
+$('infb').onclick=function(){S.inf=true;S.pl=false;start()};
+var th='light';try{th=localStorage.getItem('ft3-theme')==='dark'?'dark':'light'}catch(e){}
+function setTh(v){th=v;document.documentElement.dataset.theme=v;$('th').textContent=v==='dark'?'☀':'🌙';try{localStorage.setItem('ft3-theme',v)}catch(e){}}
+$('th').onclick=function(){setTh(th==='dark'?'light':'dark')};setTh(th);
+texts();
+</script>
+</body>
+</html>
